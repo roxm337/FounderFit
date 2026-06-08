@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model FounderProfile {
+  id                       String   @id @default(cuid())
+  displayName              String
+  role                     String
+  seniority                String
+  skills                   Json
+  strongSkills             Json
+  weakSkills               Json
+  industries               Json
+  preferredBusinessModels  Json
+  dislikedBusinessModels   Json
+  preferredAudiences       Json
+  dislikedAudiences        Json
+  portfolioProjects        Json
+  constraints              Json
+  scoringWeights           Json
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model Source {
+  id             String          @id @default(cuid())
+  key            String          @unique
+  name           String
+  type           String
+  status         String          @default("active")
+  enabled        Boolean         @default(true)
+  config         Json?
+  lastSyncedAt   DateTime?
+  lastError      String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  rawItems       RawSourceItem[]
+  syncRuns       SourceSyncRun[]
+}
+
+model SourceSyncRun {
+  id             String   @id @default(cuid())
+  sourceId       String
+  status         String
+  fetchedCount   Int      @default(0)
+  newCount       Int      @default(0)
+  duplicateCount Int      @default(0)
+  errorMessage   String?
+  startedAt      DateTime @default(now())
+  completedAt    DateTime?
+  source         Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, startedAt])
+}
+
+model RawSourceItem {
+  id          String        @id @default(cuid())
+  sourceId    String
+  externalId  String
+  sourceKey   String
+  sourceUrl   String
+  title       String
+  rawText     String
+  summary     String?
+  author      String?
+  publishedAt DateTime?
+  fetchedAt   DateTime      @default(now())
+  metadata    Json
+  source      Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  evidence    IdeaEvidence?
+
+  @@unique([sourceId, externalId])
+  @@index([sourceKey])
+}
+
+model Idea {
+  id                         String          @id @default(cuid())
+  slug                       String          @unique
+  title                      String
+  oneLinePitch               String
+  summary                    String
+  problem                    String
+  targetCustomer             String
+  currentAlternatives        Json
+  proposedSolution           String
+  category                   String
+  subcategories              Json
+  businessModel              String
+  revenuePotential           String
+  pricingPotentialUsdMonthly Json
+  mvpFeatures                Json
+  technicalRequirements      Json
+  integrations               Json
+  risks                      Json
+  assumptions                Json
+  keywords                   Json
+  ideaType                   String
+  status                     String          @default("new")
+  recommendation             String?
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
+  evidence                   IdeaEvidence[]
+  score                      IdeaScore?
+  reasoning                  IdeaReasoning?
+  validationPlan             ValidationPlan?
+  mvpPlan                    MvpPlan?
+
+  @@index([category])
+  @@index([ideaType])
+  @@index([status])
+}
+
+model IdeaEvidence {
+  id              String         @id @default(cuid())
+  ideaId          String
+  rawSourceItemId String?        @unique
+  sourceName      String
+  sourceUrl       String
+  excerpt         String
+  signalType      String
+  signalStrength  Int
+  createdAt       DateTime       @default(now())
+  idea            Idea           @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  rawSourceItem   RawSourceItem? @relation(fields: [rawSourceItemId], references: [id], onDelete: SetNull)
+}
+
+model IdeaScore {
+  id               String @id @default(cuid())
+  ideaId           String @unique
+  founderFit       Int
+  painIntensity    Int
+  monetization     Int
+  buildFeasibility Int
+  distribution     Int
+  competitionGap   Int
+  trendMomentum    Int
+  total            Int
+  idea             Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+}
+
+model IdeaReasoning {
+  id               String @id @default(cuid())
+  ideaId           String @unique
+  founderFit       String
+  painIntensity    String
+  monetization     String
+  buildFeasibility String
+  distribution     String
+  competitionGap   String
+  trendMomentum    String
+  summary          String
+  idea             Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+}
+
+model ValidationPlan {
+  id        String   @id @default(cuid())
+  ideaId    String   @unique
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  idea      Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+}
+
+model MvpPlan {
+  id        String   @id @default(cuid())
+  ideaId    String   @unique
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  idea      Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+}

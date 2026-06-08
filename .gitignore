@@ -1,0 +1,80 @@
+# ---- Dependencies ----
+node_modules/
+.pnpm-store/
+.yarn/
+jspm_packages/
+
+# ---- Build output ----
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# ---- Caches ----
+.cache/
+.eslintcache
+.stylelintcache
+.parcel-cache/
+
+# ---- Testing / coverage ----
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ---- Environment & secrets ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Prisma local DB ----
+prisma/*.db
+prisma/*.db-journal
+prisma/generated/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- Deployment ----
+.vercel/
+
+# ---- Editors / IDEs ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- OS files ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---- Local agent / tool configs (do not commit) ----
+.claude/
+.claude.json
+.gemini/
+mcp_config.json
+plans/
+plan.md
+pnpm*
+PRD.md
+claude.md
+agents.md
+.preptierignore
+tests/
