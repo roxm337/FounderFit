@@ -22,3 +22,4 @@ pnpm dev
 
 Open http://localhost:3000. The health endpoint is available at
 http://localhost:3000/api/health.
+# FounderFit
