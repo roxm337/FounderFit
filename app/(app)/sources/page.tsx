@@ -1,10 +1,12 @@
 import { ExternalLink, Inbox, RadioTower } from "lucide-react";
 
 import {
+  AnalyzeCandidatesButton,
   ManualCandidateForm,
   SyncHackerNewsButton,
 } from "@/components/source-actions";
 import { db } from "@/lib/db";
+import { analyzeCandidate } from "@/lib/ideas/candidate-analysis";
 
 function formatDate(value: Date | null): string {
   return value
@@ -16,7 +18,7 @@ function formatDate(value: Date | null): string {
 }
 
 export default async function SourcesPage() {
-  const [source, latestRun, candidates] = await Promise.all([
+  const [source, latestRun, candidates, profile] = await Promise.all([
     db.source.findUnique({
       where: { key: "hn_algolia" },
       include: { _count: { select: { rawItems: true } } },
@@ -31,7 +33,17 @@ export default async function SourcesPage() {
       orderBy: { fetchedAt: "desc" },
       take: 30,
     }),
+    db.founderProfile.findFirst(),
   ]);
+  const rankedCandidates = candidates
+    .map((candidate) => ({
+      ...candidate,
+      preview: profile ? analyzeCandidate(candidate, profile) : null,
+    }))
+    .sort(
+      (left, right) =>
+        (right.preview?.priority ?? 0) - (left.preview?.priority ?? 0),
+    );
 
   return (
     <div className="content-stack">
@@ -99,25 +111,36 @@ export default async function SourcesPage() {
             <p className="section-eyebrow">Ready for analysis</p>
             <h3>Candidate inbox</h3>
           </div>
-          <span className="count-chip">{candidates.length} shown</span>
+          <AnalyzeCandidatesButton candidateCount={rankedCandidates.length} />
         </div>
 
-        {candidates.length ? (
+        {rankedCandidates.length ? (
           <div className="candidate-list">
-            {candidates.map((candidate) => {
+            {rankedCandidates.map((candidate) => {
               const isExternal = candidate.sourceUrl.startsWith("http");
               return (
                 <article className="candidate-row" key={candidate.id}>
                   <div className="candidate-source">
                     <Inbox size={15} />
                     <span>{candidate.source.name}</span>
+                    {candidate.preview ? (
+                      <strong
+                        className={`priority-score priority-${candidate.preview.recommendation}`}
+                        title={`Source relevance ${candidate.preview.relevance}/100`}
+                      >
+                        {candidate.preview.priority}
+                      </strong>
+                    ) : null}
                   </div>
                   <div className="candidate-content">
                     <h4>{candidate.title}</h4>
                     <p>
                       {candidate.summary ?? candidate.rawText.slice(0, 220)}
                     </p>
-                    <span>{formatDate(candidate.fetchedAt)}</span>
+                    <span>
+                      {candidate.preview?.recommendation ?? "unranked"} ·{" "}
+                      {formatDate(candidate.fetchedAt)}
+                    </span>
                   </div>
                   {isExternal ? (
                     <a

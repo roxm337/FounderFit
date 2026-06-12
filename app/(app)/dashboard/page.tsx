@@ -128,7 +128,9 @@ export default async function DashboardPage() {
             <div className="empty-state">
               <Sparkles size={22} />
               <p>No analyzed ideas yet.</p>
-              <span>Import a candidate, then analyze it to begin ranking.</span>
+              <span>
+                Import candidates, then promote the strongest source signals.
+              </span>
             </div>
           )}
         </article>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
@@ -45,6 +45,59 @@ export function SyncHackerNewsButton() {
       >
         <RefreshCw className={pending ? "spin" : ""} size={15} />
         {pending ? "Syncing..." : "Sync Hacker News"}
+      </button>
+      <p aria-live="polite" className="form-message">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+export function AnalyzeCandidatesButton({
+  candidateCount,
+}: {
+  candidateCount: number;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function analyze() {
+    setPending(true);
+    setMessage("");
+    const response = await fetch("/api/candidates/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ limit: Math.min(5, candidateCount) }),
+    });
+    const payload = (await response.json()) as {
+      analyzedCount?: number;
+      skippedCount?: number;
+      error?: { message?: string };
+    };
+    setPending(false);
+
+    if (!response.ok) {
+      setMessage(payload.error?.message ?? "Candidate analysis failed.");
+      return;
+    }
+
+    setMessage(
+      `Promoted ${payload.analyzedCount ?? 0} ideas. Low-signal candidates stayed in the inbox.`,
+    );
+    router.refresh();
+  }
+
+  return (
+    <div className="action-stack">
+      <button
+        className="primary-button"
+        disabled={pending || candidateCount === 0}
+        onClick={analyze}
+        type="button"
+      >
+        <Sparkles className={pending ? "spin" : ""} size={15} />
+        {pending ? "Analyzing..." : "Analyze best candidates"}
       </button>
       <p aria-live="polite" className="form-message">
         {message}

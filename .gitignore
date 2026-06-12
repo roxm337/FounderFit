@@ -78,3 +78,7 @@ claude.md
 agents.md
 .preptierignore
 tests/
+!tests/
+tests/*
+!tests/candidate-analysis.test.ts
+graphify-out/

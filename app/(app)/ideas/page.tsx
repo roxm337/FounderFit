@@ -1,11 +1,12 @@
 import { ArrowUpRight, Lightbulb } from "lucide-react";
+import Link from "next/link";
 
 import { db } from "@/lib/db";
 
 export default async function IdeasPage() {
   const ideas = await db.idea.findMany({
     include: { score: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: { score: { total: "desc" } },
   });
 
   return (
@@ -40,7 +41,9 @@ export default async function IdeasPage() {
             {ideas.map((idea) => (
               <article className="ideas-table-row" key={idea.id}>
                 <div>
-                  <h4>{idea.title}</h4>
+                  <h4>
+                    <Link href={`/ideas/${idea.slug}`}>{idea.title}</Link>
+                  </h4>
                   <p>{idea.oneLinePitch}</p>
                 </div>
                 <span>{idea.category}</span>
@@ -50,7 +53,13 @@ export default async function IdeasPage() {
                   {idea.recommendation ?? "unrated"}
                 </span>
                 <strong>{idea.score?.total ?? "—"}</strong>
-                <ArrowUpRight className="row-arrow" size={16} />
+                <Link
+                  aria-label={`Open ${idea.title}`}
+                  className="row-arrow-link"
+                  href={`/ideas/${idea.slug}`}
+                >
+                  <ArrowUpRight className="row-arrow" size={16} />
+                </Link>
               </article>
             ))}
           </div>
